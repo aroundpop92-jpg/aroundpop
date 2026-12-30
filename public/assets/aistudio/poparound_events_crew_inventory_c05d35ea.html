@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>POPAROUND — Events, Crew & Inventory</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f9fb;
+    --surface: #ffffff;
+    --ink: #0f1115;
+    --ink-soft: #5f6675;
+    --ink-muted: #939aa8;
+    --line: #eaedf2;
+    --green: #0ea968;
+    --green-bg: #eaf8f1;
+    --amber: #c97a00;
+    --amber-bg: #fff6e5;
+    --red: #d93838;
+    --red-bg: #fdeded;
+    --neutral-bg: #f1f3f6;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --display: 'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Sticky dark header */
+  .topbar {
+    background: #0d0f14;
+    color: #fff;
+    padding: 18px 24px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar-inner {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .brand span {
+    font-size: 12px;
+    color: #8b92a2;
+    font-weight: 500;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* Segmented pill tabs */
+  .seg {
+    display: inline-flex;
+    background: rgba(255,255,255,0.09);
+    padding: 4px;
+    border-radius: 999px;
+    width: fit-content;
+    flex-wrap: wrap;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: #9ba3b4;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg button.active {
+    background: #fff;
+    color: #0d0f14;
+  }
+
+  /* Buttons */
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: opacity 0.15s, background 0.15s;
+  }
+  .btn.primary { background: #fff; color: #0d0f14; }
+  .btn.primary:hover { opacity: 0.92; }
+  .btn.dark { background: var(--ink); color: #fff; }
+  .btn.dark:hover { opacity: 0.88; }
+  .btn.ghost { background: var(--neutral-bg); color: var(--ink); }
+  .btn.ghost:hover { background: #e5e8ee; }
+  .btn.text { background: transparent; color: var(--ink-soft); padding: 6px 10px; }
+  .btn.text:hover { color: var(--ink); }
+  .btn.danger { background: var(--red-bg); color: var(--red); }
+
+  /* Layout */
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 88px;
+  }
+  .summary-strip {
+    display: flex;
+    gap: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .stat { display: flex; flex-direction: column; }
+  .stat b {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  .stat span {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0 10px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .section-head h2 {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  /* Streamlined borderless surfaces */
+  .list-surface {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 4px 20px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .row:last-child { border-bottom: none; }
+  .row-main { flex: 1; min-width: 0; }
+  .row-title {
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .row-meta {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 3px;
+  }
+
+  .small-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: none;
+    border: none;
+    padding: 0;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+  .small-link:hover { color: var(--ink); }
+
+  /* Soft status pills */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill.ready { background: var(--green-bg); color: var(--green); }
+  .pill.in_progress { background: var(--amber-bg); color: var(--amber); }
+  .pill.blocked { background: var(--red-bg); color: var(--red); }
+  .pill.not_started { background: var(--neutral-bg); color: var(--ink-soft); }
+  .status-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  /* Department accordions */
+  .dept-block {
+    border-bottom: 1px solid var(--line);
+    padding: 16px 0;
+  }
+  .dept-block:last-child { border-bottom: none; }
+  .dept-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    flex-wrap: wrap;
+  }
+  .dept-name {
+    font-family: var(--display);
+    font-size: 15.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dept-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .status-select {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    outline: none;
+  }
+  .status-select.ready { background: var(--green-bg); color: var(--green); }
+  .status-select.in_progress { background: var(--amber-bg); color: var(--amber); }
+  .status-select.blocked { background: var(--red-bg); color: var(--red); }
+  .status-select.not_started { background: var(--neutral-bg); color: var(--ink-soft); }
+
+  .dept-body { display: none; padding-top: 14px; margin-top: 10px; }
+  .dept-block.open .dept-body { display: block; }
+  .sub-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin: 14px 0 6px;
+  }
+
+  /* Checklists */
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 13.5px;
+    border-bottom: 1px solid #f4f6f9;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-row input[type=checkbox] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+  .task-row.done label {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+  .task-del {
+    margin-left: auto;
+    border: none;
+    background: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .task-del:hover { color: var(--red); }
+
+  /* Inline forms */
+  .inline-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .input {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--neutral-bg);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink);
+    outline: none;
+  }
+
+  /* Assigned crew chips */
+  .crew-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--neutral-bg);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .chip a { color: var(--green); text-decoration: none; font-weight: 600; font-size: 11.5px; }
+  .chip button { border: none; background: none; color: var(--ink-muted); cursor: pointer; padding: 0; font-size: 13px; }
+
+  /* Feed & lists */
+  .feed-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-meta { font-size: 12px; color: var(--ink-muted); margin-bottom: 4px; }
+
+  .person-row, .inv-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .person-row:last-child, .inv-row:last-child { border-bottom: none; }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .hod-tag {
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .wa-link {
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+
+  /* Inventory controls */
+  .inv-controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .inv-metric {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-width: 64px;
+  }
+  .inv-metric b {
+    font-family: var(--display);
+    font-size: 14px;
+  }
+  .inv-metric span {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .qty-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: var(--neutral-bg);
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qty-btn:hover { background: #e3e7ef; }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 15, 20, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 26px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal h3 {
+    font-family: var(--display);
+    font-size: 19px;
+    margin: 0 0 18px;
+  }
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .field .input { width: 100%; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .modal-actions .btn { flex: 1; justify-content: center; }
+
+  .success-view { text-align: center; padding: 24px 8px 6px; }
+  .success-circle {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: var(--green-bg);
+    color: var(--green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 14px;
+  }
+  .alert-strip {
+    background: var(--red-bg);
+    color: var(--red);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0;
+    transition: all 0.2s;
+    z-index: 200;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  input[type=file] { display: none; }
+  .empty { color: var(--ink-muted); font-size: 13px; padding: 14px 0; }
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar"></header>
+<main class="wrap" id="app"></main>
+
+<!-- Event Modal -->
+<div class="modal-bg" id="eventModal">
+  <div class="modal" id="eventModalBody"></div>
+</div>
+
+<!-- Add Light Modal -->
+<div class="modal-bg" id="invModal">
+  <div class="modal">
+    <h3>Add Lighting Item</h3>
+    <div class="field"><label>Item Name</label><input class="input" id="invName" placeholder="e.g. Robe Pointe Moving Head"></div>
+    <div class="field">
+      <label>Category</label>
+      <select class="input" id="invCat">
+        <option>Moving Heads</option>
+        <option>LED Pars &amp; Washes</option>
+        <option>Blinders &amp; Strobes</option>
+        <option>DMX &amp; Control</option>
+        <option>Truss &amp; Rigging</option>
+        <option>Power &amp; Cabling</option>
+      </select>
+    </div>
+    <div class="field"><label>Total Stock</label><input class="input" id="invTotal" type="number" min="0" value="10"></div>
+    <div class="field"><label>Out on Site</label><input class="input" id="invOut" type="number" min="0" value="0"></div>
+    <div class="field"><label>Notes / Location (optional)</label><input class="input" id="invNotes" placeholder="e.g. Rack A2"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('invModal')">Cancel</button>
+      <button class="btn dark" onclick="saveNewInvItem()">Add Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Person Modal -->
+<div class="modal-bg" id="personModal">
+  <div class="modal">
+    <h3 id="pmTitle">Add Person</h3>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div class="avatar" id="pmPhoto" onclick="document.getElementById('pmPhotoInput').click()">?</div>
+      <input type="file" id="pmPhotoInput" accept="image/*">
+      <button type="button" class="btn ghost" onclick="document.getElementById('pmPhotoInput').click()">Upload Photo</button>
+    </div>
+    <div class="field"><label>Name</label><input class="input" id="fName" placeholder="e.g. Nameera"></div>
+    <div class="field"><label>Role</label><input class="input" id="fRole" placeholder="e.g. Lead Lighting Designer"></div>
+    <div class="field"><label>Phone</label><input class="input" id="fPhone" placeholder="+91 98765 43210"></div>
+    <div class="field"><label>Email (optional)</label><input class="input" id="fEmail" placeholder="name@poparound.in"></div>
+    <div class="field"><label>Location (optional)</label><input class="input" id="fLoc" placeholder="Site / Warehouse"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+      <input type="checkbox" id="fHod" style="accent-color:#0f1115;width:16px;height:16px;"> Head of Department (HOD)
+    </label>
+    <div class="modal-actions">
+      <button class="btn danger" id="pmDeleteBtn" style="display:none;">Delete</button>
+      <button class="btn ghost" onclick="closeModal('personModal')">Cancel</button>
+      <button class="btn dark" id="pmSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// Status labels (purely status-driven, no percentages)
+const STATUS_LABELS = {
+  not_started: 'Not Started',
+  in_progress: 'In Progress',
+  blocked: 'Blocked / Waiting',
+  ready: 'Ready'
+};
+
+// Fabrication intentionally excluded (external vendor, not an internal department)
+const DEFAULT_TASKS = {
+  'Event Company': ['Client brief signed off', 'Crew access passes issued', 'WhatsApp group live'],
+  'Art Director': ['Moodboard & layout approved', 'Stage & entrance styling', 'Visual walkthrough'],
+  'Florist': ['Floral specs confirmed', 'Arch & centerpiece install', 'Final freshness check'],
+  'Production': ['Run-of-show confirmed', 'Safety walkthrough complete', 'Cue sheet shared'],
+  'Lighting': ['Site recce & power check', 'Truss rigging & cabling', 'DMX patching & programming', 'Warm-up focus check'],
+  'Hotel Management': ['Power drops allocated', 'Load-in dock cleared', 'Green room ready']
+};
+
+const CHECKLIST_DEFAULT = [
+  { id: 'c1', text: 'Create the main WhatsApp crew group', done: true },
+  { id: 'c2', text: 'Add the entire lighting team (Nameera, Rushi, Sai)', done: true },
+  { id: 'c3', text: 'Event company adds the art department', done: false },
+  { id: 'c4', text: 'HOD confirmed for every department', done: false },
+  { id: 'c5', text: 'Site executor confirmed for every department', done: false }
+];
+
+const STORAGE_KEY = 'poparound_monochrome_v1';
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// In-memory fallback when localStorage is unavailable or blocked
+let memoryState = null;
+
+let view = 'events'; // 'events' | 'eventDetail' | 'crew' | 'inventory'
+let activeEventId = null;
+let eventSubTab = 'departments'; // 'departments' | 'updates' | 'crew'
+let openDepts = new Set(['Lighting']);
+let crewSearch = '';
+let invSearch = '';
+let editingPerson = null;
+let pendingPhoto = null;
+
+function seedState() {
+  const nameera = { id: uid(), name: 'Nameera', designation: 'Lead Lighting Designer', phone: '', email: '', location: 'Site', isHod: true, photo: null };
+  const rushi = { id: uid(), name: 'Rushi', designation: 'DMX & Console Programmer', phone: '', email: '', location: 'FOH Console', isHod: false, photo: null };
+  const sai = { id: uid(), name: 'Sai', designation: 'Site Lighting Technician', phone: '', email: '', location: 'Rigging / Stage', isHod: false, photo: null };
+
+  const departments = [
+    { id: uid(), name: 'Event Company', staff: [] },
+    { id: uid(), name: 'Art Director', staff: [] },
+    { id: uid(), name: 'Florist', staff: [] },
+    { id: uid(), name: 'Production', staff: [] },
+    { id: uid(), name: 'Lighting', staff: [nameera, rushi, sai] },
+    { id: uid(), name: 'Hotel Management', staff: [] }
+  ];
+
+  const makeDepts = (lightingStatus, artStatus, floristStatus, doneLightingCount) => departments.map(d => ({
+    deptName: d.name,
+    status: d.name === 'Lighting' ? lightingStatus : d.name === 'Art Director' ? artStatus : d.name === 'Florist' ? floristStatus : 'not_started',
+    assignedIds: d.name === 'Lighting' ? [nameera.id, rushi.id, sai.id] : [],
+    tasks: (DEFAULT_TASKS[d.name] || []).map((t, i) => ({
+      id: uid(),
+      text: t,
+      done: d.name === 'Lighting' && i < doneLightingCount
+    }))
+  }));
+
+  const events = [
+    {
+      id: uid(),
+      name: 'Jodhpur Event',
+      date: '15, 16, 17, 18 Jan 2027',
+      venue: 'Jodhpur',
+      client: '',
+      departments: makeDepts('in_progress', 'not_started', 'not_started', 1),
+      updates: [
+        { id: uid(), dept: 'Lighting', text: 'Pre-production plot underway with Nameera, Rushi & Sai.', time: 'Today' }
+      ]
+    },
+    {
+      id: uid(),
+      name: 'Ahmedabad Event',
+      date: '30 Jan – 1 Feb 2027',
+      venue: 'Ahmedabad',
+      client: '',
+      departments: makeDepts('not_started', 'not_started', 'not_started', 0),
+      updates: []
+    }
+  ];
+
+  const inventory = [
+    { id: uid(), name: 'Sharpy Beam 230W Moving Head', category: 'Moving Heads', total: 24, out: 12, notes: 'Roadcase A1–A6' },
+    { id: uid(), name: 'LED Wash Zoom Moving Head', category: 'Moving Heads', total: 16, out: 8, notes: 'Roadcase B1–B4' },
+    { id: uid(), name: 'RGBWA+UV LED Par Can', category: 'LED Pars & Washes', total: 48, out: 20, notes: 'Uplighting crates' },
+    { id: uid(), name: 'LED Bar Pixel Batten 1m', category: 'LED Pars & Washes', total: 20, out: 0, notes: 'Rack C' },
+    { id: uid(), name: '2-Lite LED Blinder', category: 'Blinders & Strobes', total: 12, out: 4, notes: 'Front truss' },
+    { id: uid(), name: 'Atomic LED Strobe', category: 'Blinders & Strobes', total: 8, out: 0, notes: 'Rack D' },
+    { id: uid(), name: 'grandMA3 Command Wing', category: 'DMX & Control', total: 2, out: 1, notes: 'FOH-1' },
+    { id: uid(), name: 'DMX Splitter 8-Way', category: 'DMX & Control', total: 6, out: 2, notes: 'Control crate' },
+    { id: uid(), name: 'Box Truss 2m Section', category: 'Truss & Rigging', total: 30, out: 14, notes: 'Bay 2' },
+    { id: uid(), name: '3-Phase Power Distro Box', category: 'Power & Cabling', total: 4, out: 2, notes: 'Crate P1' }
+  ];
+
+  return { departments, checklist: JSON.parse(JSON.stringify(CHECKLIST_DEFAULT)), events, inventory };
+}
+
+function safeLoad() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memoryState = parsed;
+      return parsed;
+    }
+  } catch (e) {}
+  memoryState = seedState();
+  return memoryState;
+}
+
+function saveState() {
+  memoryState = state;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+let state = safeLoad();
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+function initials(name) {
+  return (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+}
+function waLink(phone) {
+  const d = (phone || '').replace(/[^0-9]/g, '');
+  return d ? 'https://wa.me/' + d : null;
+}
+function allStaff() {
+  const out = [];
+  state.departments.forEach(d => d.staff.forEach(s => out.push(Object.assign({}, s, { deptName: d.name }))));
+  return out;
+}
+function findPerson(id) { return allStaff().find(s => s.id === id); }
+function nowLabel() { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ==================== RENDER ==================== */
+function render() {
+  renderTopbar();
+  const app = document.getElementById('app');
+  if (view === 'events') app.innerHTML = renderEventsView();
+  else if (view === 'eventDetail') app.innerHTML = renderEventDetail();
+  else if (view === 'inventory') app.innerHTML = renderInventoryView();
+  else app.innerHTML = renderCrewView();
+}
+
+function renderTopbar() {
+  const tb = document.getElementById('topbar');
+  if (view === 'eventDetail') {
+    const ev = state.events.find(e => e.id === activeEventId);
+    if (!ev) { view = 'events'; render(); return; }
+    tb.innerHTML = `
+      <div class="topbar-inner">
+        <div class="topbar-row">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <button class="back-btn" onclick="view='events';render()">←</button>
+            <div class="brand" style="min-width:0;">
+              <h1 style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(ev.name)}</h1>
+              <span>${esc(ev.date || 'TBD')} · ${esc(ev.venue || '')}</span>
+            </div>
+          </div>
+          <button class="btn primary" onclick="view='inventory';render()">Inventory</button>
+        </div>
+        <div class="seg">
+          <button class="${eventSubTab==='departments'?'active':''}" onclick="eventSubTab='departments';render()">Departments</button>
+          <button class="${eventSubTab==='updates'?'active':''}" onclick="eventSubTab='updates';render()">Updates (${ev.updates.length})</button>
+          <button class="${eventSubTab==='crew'?'active':''}" onclick="eventSubTab='crew';render()">Crew</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const actionBtn = view === 'events'
+    ? `<button class="btn primary" onclick="openNewEventModal()">+ New Event</button>`
+    : view === 'inventory'
+    ? `<button class="btn primary" onclick="document.getElementById('invModal').classList.add('open')">+ Add Light</button>`
+    : `<button class="btn primary" onclick="addDept()">+ Department</button>`;
+
+  tb.innerHTML = `
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <h1>POPAROUND</h1>
+          <span>Event Lighting &amp; Production</span>
+        </div>
+        ${actionBtn}
+      </div>
+      <div class="seg">
+        <button class="${view==='events'?'active':''}" onclick="view='events';render()">Events</button>
+        <button class="${view==='crew'?'active':''}" onclick="view='crew';render()">Master Crew</button>
+        <button class="${view==='inventory'?'active':''}" onclick="view='inventory';render()">Inventory</button>
+      </div>
+    </div>`;
+}
+
+function renderEventsView() {
+  const blockedCount = state.events.reduce((a, ev) => a + ev.departments.filter(d => d.status === 'blocked').length, 0);
+  const readyCount = state.events.reduce((a, ev) => a + ev.departments.filter(d => d.status === 'ready').length, 0);
+
+  let html = `
+    <div class="summary-strip">
+      <div class="stat"><b>${state.events.length}</b><span>Upcoming Events</span></div>
+      <div class="stat"><b style="color:${blockedCount?'var(--red)':'var(--ink)'}">${blockedCount}</b><span>Blocked Depts</span></div>
+      <div class="stat"><b style="color:var(--green)">${readyCount}</b><span>Depts Ready</span></div>
+      <div class="stat"><b>${allStaff().length}</b><span>Crew Members</span></div>
+    </div>
+    <div class="section-head"><h2>Upcoming Events</h2></div>
+    <div class="list-surface">`;
+
+  if (!state.events.length) {
+    html += `<div class="empty">No events yet. Tap <strong>+ New Event</strong> to generate a department skeleton.</div>`;
+  } else {
+    state.events.forEach(ev => {
+      const blocked = ev.departments.filter(d => d.status === 'blocked');
+      const pills = ev.departments.map(d => `<span class="pill ${d.status}">${esc(d.deptName)}: ${STATUS_LABELS[d.status]}</span>`).join('');
+      html += `
+        <div class="row" onclick="activeEventId='${ev.id}';eventSubTab='departments';view='eventDetail';render()">
+          <div class="row-main">
+            <div class="row-title">
+              ${esc(ev.name)}
+              ${blocked.length ? `<span class="pill blocked">${blocked.length} blocked</span>` : ''}
+            </div>
+            <div class="row-meta">${esc(ev.date || 'Date TBD')} · ${esc(ev.venue || 'Venue TBD')}</div>
+            <div class="status-row">${pills}</div>
+            <button class="small-link" onclick="event.stopPropagation();view='inventory';render()">Check event inventory →</button>
+          </div>
+          <span style="color:var(--ink-muted);font-size:18px;">›</span>
+        </div>`;
+    });
+  }
+  return html + `</div>`;
+}
+
+function renderEventDetail() {
+  const ev = state.events.find(e => e.id === activeEventId);
+  if (!ev) return '';
+  const blocked = ev.departments.filter(d => d.status === 'blocked');
+  let html = blocked.length
+    ? `<div class="alert-strip">Attention: ${blocked.map(b => esc(b.deptName)).join(', ')} marked as <strong>Blocked / Waiting</strong>.</div>`
+    : '';
+  html += `<div style="margin-bottom:14px;"><button class="small-link" style="margin-top:0;" onclick="view='inventory';render()">Check event inventory →</button></div>`;
+
+  if (eventSubTab === 'departments') {
+    html += `<div class="list-surface">`;
+    ev.departments.forEach(d => {
+      const isOpen = openDepts.has(d.deptName);
+      const doneCount = d.tasks.filter(t => t.done).length;
+      const crewHtml = d.assignedIds.map(id => {
+        const p = findPerson(id);
+        if (!p) return '';
+        const wa = waLink(p.phone);
+        return `<span class="chip">${esc(p.name)} ${wa ? `<a href="${wa}" target="_blank" onclick="event.stopPropagation()">WA</a>` : ''} <button onclick="unassignCrew('${ev.id}','${esc(d.deptName)}','${id}')">×</button></span>`;
+      }).join('');
+      const unassigned = allStaff().filter(p => !d.assignedIds.includes(p.id));
+      const opts = unassigned.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.deptName)})</option>`).join('');
+
+      html += `
+        <div class="dept-block ${isOpen?'open':''}">
+          <div class="dept-head" onclick="toggleDept('${esc(d.deptName)}')">
+            <div>
+              <div class="dept-name">${esc(d.deptName)} <span style="font-size:12px;color:var(--ink-muted);">${isOpen?'▾':'▸'}</span></div>
+              <div class="dept-sub">${doneCount} of ${d.tasks.length} tasks done · ${d.assignedIds.length} assigned</div>
+            </div>
+            <div onclick="event.stopPropagation()">
+              <select class="status-select ${d.status}" onchange="setDeptStatus('${ev.id}','${esc(d.deptName)}',this.value)">
+                ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${d.status===k?'selected':''}>${v}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="dept-body">
+            <div class="sub-label">Tasks</div>
+            ${d.tasks.length ? d.tasks.map(t => `
+              <div class="task-row ${t.done?'done':''}">
+                <input type="checkbox" id="t-${t.id}" ${t.done?'checked':''} onchange="toggleTask('${ev.id}','${esc(d.deptName)}','${t.id}')">
+                <label for="t-${t.id}" style="flex:1;cursor:pointer;">${esc(t.text)}</label>
+                <button class="task-del" onclick="deleteTask('${ev.id}','${esc(d.deptName)}','${t.id}')">×</button>
+              </div>`).join('') : `<div class="empty">No tasks added yet</div>`}
+            <form class="inline-form" onsubmit="addTask(event,'${ev.id}','${esc(d.deptName)}')">
+              <input class="input" name="taskText" placeholder="Add a task…">
+              <button class="btn dark" type="submit">Add</button>
+            </form>
+
+            <div class="sub-label">Assigned Crew</div>
+            <div class="crew-chips">${crewHtml || '<span style="color:var(--ink-muted);font-size:12.5px;">No one assigned yet</span>'}</div>
+            ${unassigned.length ? `
+              <div class="inline-form">
+                <select class="input" onchange="if(this.value)assignCrew('${ev.id}','${esc(d.deptName)}',this.value)">
+                  <option value="">+ Assign person from Master Crew…</option>
+                  ${opts}
+                </select>
+              </div>` : ''}
+          </div>
+        </div>`;
+    });
+    return html + `</div>`;
+  } else if (eventSubTab === 'updates') {
+    return html + `
+      <form class="inline-form" style="margin-bottom:16px;" onsubmit="addUpdate(event,'${ev.id}')">
+        <select class="input" name="dept" style="max-width:170px;">
+          ${ev.departments.map(d => `<option value="${esc(d.deptName)}">${esc(d.deptName)}</option>`).join('')}
+        </select>
+        <input class="input" name="note" placeholder="Post a handoff note or site update…">
+        <button class="btn dark" type="submit">Post</button>
+      </form>
+      <div class="list-surface">
+        ${ev.updates.length ? ev.updates.map(u => `
+          <div class="feed-item">
+            <div class="feed-meta"><strong style="color:var(--ink);">${esc(u.dept)}</strong> · ${esc(u.time)}</div>
+            <div>${esc(u.text)}</div>
+          </div>`).join('') : `<div class="empty">No updates posted yet.</div>`}
+      </div>`;
+  }
+
+  const assigned = [];
+  ev.departments.forEach(d => d.assignedIds.forEach(id => {
+    const p = findPerson(id);
+    if (p) assigned.push(Object.assign({}, p, { eventDept: d.deptName }));
+  }));
+  return html + `
+    <div class="list-surface">
+      ${assigned.length ? assigned.map(p => {
+        const wa = waLink(p.phone);
+        return `
+          <div class="person-row">
+            <div class="avatar" style="${p.photo?'background-image:url('+p.photo+')':''}">${!p.photo?initials(p.name):''}</div>
+            <div class="row-main">
+              <div class="row-title">${esc(p.name)} ${p.isHod?'<span class="hod-tag">HOD</span>':''}</div>
+              <div class="row-meta">${esc(p.eventDept)} · ${esc(p.designation || 'Crew')}</div>
+            </div>
+            ${wa ? `<a class="wa-link" href="${wa}" target="_blank">WhatsApp</a>` : ''}
+          </div>`;
+      }).join('') : `<div class="empty">No crew assigned to this event yet.</div>`}
+    </div>`;
+}
+
+function renderCrewView() {
+  const q = crewSearch.toLowerCase().trim();
+  let html = `
+    <div class="summary-strip">
+      <div class="stat"><b>${state.departments.length}</b><span>Departments</span></div>
+      <div class="stat"><b>${allStaff().length}</b><span>Total Crew</span></div>
+    </div>
+    <div class="inline-form" style="margin:16px 0;">
+      <input class="input" placeholder="Search crew…" value="${esc(crewSearch)}" oninput="crewSearch=this.value;render()">
+      <button class="btn ghost" onclick="exportCSV()">Export CSV</button>
+      <button class="btn ghost" onclick="document.getElementById('csvInput').click()">Import CSV</button>
+      <input type="file" id="csvInput" accept=".csv" onchange="importCSV(this)">
+    </div>
+    <div class="section-head"><h2>WhatsApp Group Setup</h2></div>
+    <div class="list-surface" style="margin-bottom:20px;">
+      ${state.checklist.map(c => `
+        <div class="task-row ${c.done?'done':''}">
+          <input type="checkbox" id="chk-${c.id}" ${c.done?'checked':''} onchange="toggleChecklist('${c.id}')">
+          <label for="chk-${c.id}" style="cursor:pointer;">${esc(c.text)}</label>
+        </div>`).join('')}
+    </div>`;
+
+  state.departments.forEach(d => {
+    const filtered = q ? d.staff.filter(s => [s.name, s.designation, s.phone, d.name].some(v => (v || '').toLowerCase().includes(q))) : d.staff;
+    if (q && !filtered.length && !d.name.toLowerCase().includes(q)) return;
+    html += `
+      <div class="section-head">
+        <h2>${esc(d.name)} <span style="color:var(--ink-muted);font-weight:500;font-size:13px;">(${d.staff.length})</span></h2>
+        <div>
+          <button class="btn text" onclick="copyNumbers('${d.id}')">Copy #s</button>
+          <button class="btn text" onclick="openPersonModal('${d.id}')">+ Add</button>
+          <button class="btn text" onclick="deleteDept('${d.id}')">Remove</button>
+        </div>
+      </div>
+      <div class="list-surface">
+        ${filtered.length ? filtered.map(s => {
+          const wa = waLink(s.phone);
+          return `
+            <div class="person-row" style="cursor:pointer;" onclick="openPersonModal('${d.id}','${s.id}')">
+              <div class="avatar" style="${s.photo?'background-image:url('+s.photo+')':''}">${!s.photo?initials(s.name):''}</div>
+              <div class="row-main">
+                <div class="row-title">${esc(s.name)} ${s.isHod?'<span class="hod-tag">HOD</span>':''}</div>
+                <div class="row-meta">${esc(s.designation || 'No role')}</div>
+              </div>
+              ${wa ? `<a class="wa-link" href="${wa}" target="_blank" onclick="event.stopPropagation()">${esc(s.phone)}</a>` : `<span style="font-size:12px;color:var(--ink-muted);">No phone</span>`}
+            </div>`;
+        }).join('') : `<div class="empty">No one added yet.</div>`}
+      </div>`;
+  });
+  return html;
+}
+
+function renderInventoryView() {
+  const q = invSearch.toLowerCase().trim();
+  const totalUnits = state.inventory.reduce((a, i) => a + i.total, 0);
+  const outUnits = state.inventory.reduce((a, i) => a + i.out, 0);
+  const availUnits = Math.max(0, totalUnits - outUnits);
+
+  const cats = [...new Set(state.inventory.map(i => i.category))];
+  let html = `
+    <div class="summary-strip">
+      <div class="stat"><b>${totalUnits}</b><span>Total Units</span></div>
+      <div class="stat"><b style="color:var(--green)">${availUnits}</b><span>Available</span></div>
+      <div class="stat"><b style="color:var(--amber)">${outUnits}</b><span>Out on Site</span></div>
+      <div class="stat"><b>${state.inventory.length}</b><span>Line Items</span></div>
+    </div>
+    <div class="inline-form" style="margin:16px 0;">
+      <input class="input" placeholder="Search fixtures, truss, DMX, cables…" value="${esc(invSearch)}" oninput="invSearch=this.value;render()">
+    </div>`;
+
+  cats.forEach(cat => {
+    const items = state.inventory.filter(i => i.category === cat && (!q || [i.name, i.category, i.notes].some(v => (v || '').toLowerCase().includes(q))));
+    if (!items.length) return;
+    html += `<div class="section-head"><h2>${esc(cat)}</h2></div><div class="list-surface">`;
+    items.forEach(item => {
+      const avail = Math.max(0, item.total - item.out);
+      html += `
+        <div class="inv-row">
+          <div class="row-main">
+            <div class="row-title">${esc(item.name)}</div>
+            <div class="row-meta">${esc(item.notes || 'Warehouse')}</div>
+          </div>
+          <div class="inv-controls">
+            <div class="inv-metric"><b style="color:var(--green)">${avail}</b><span>Avail</span></div>
+            <div class="inv-metric"><b>${item.total}</b><span>Total</span></div>
+            <div class="qty-stepper">
+              <button class="qty-btn" title="Decrease out on site" onclick="adjustOut('${item.id}',-1)">−</button>
+              <span style="min-width:48px;text-align:center;font-size:12px;font-weight:600;">${item.out} out</span>
+              <button class="qty-btn" title="Increase out on site" onclick="adjustOut('${item.id}',1)">+</button>
+            </div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  return html;
+}
+
+/* ==================== ACTIONS ==================== */
+function openNewEventModal() {
+  document.getElementById('eventModalBody').innerHTML = `
+    <h3>New Event Skeleton</h3>
+    <div class="field"><label>Event Name</label><input class="input" id="evName" placeholder="e.g. Udaipur Sangeet"></div>
+    <div class="field"><label>Dates</label><input class="input" id="evDate" placeholder="e.g. 12–14 Feb 2027"></div>
+    <div class="field"><label>City / Venue</label><input class="input" id="evVenue" placeholder="e.g. Udaipur"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal('eventModal')">Cancel</button>
+      <button class="btn dark" onclick="createEvent()">Create Skeleton</button>
+    </div>`;
+  document.getElementById('eventModal').classList.add('open');
+}
+
+function createEvent() {
+  const name = document.getElementById('evName').value.trim();
+  if (!name) { toast('Enter an event name'); return; }
+  const ev = {
+    id: uid(),
+    name,
+    date: document.getElementById('evDate').value.trim(),
+    venue: document.getElementById('evVenue').value.trim(),
+    client: '',
+    departments: state.departments.map(d => ({
+      deptName: d.name,
+      status: 'not_started',
+      assignedIds: [],
+      tasks: (DEFAULT_TASKS[d.name] || []).map(t => ({ id: uid(), text: t, done: false }))
+    })),
+    updates: []
+  };
+  state.events.unshift(ev);
+  saveState();
+  document.getElementById('eventModalBody').innerHTML = `
+    <div class="success-view">
+      <div class="success-circle">✓</div>
+      <h3>Event Added!</h3>
+      <p style="color:var(--ink-soft);font-size:13.5px;margin:0 0 22px;">Skeleton for <strong>${esc(name)}</strong> is ready.</p>
+      <button class="btn dark" style="width:100%;justify-content:center;" onclick="closeModal('eventModal');activeEventId='${ev.id}';view='eventDetail';eventSubTab='departments';render()">Open Event</button>
+    </div>`;
+}
+
+function toggleDept(name) {
+  if (openDepts.has(name)) openDepts.delete(name);
+  else openDepts.add(name);
+  render();
+}
+function setDeptStatus(evId, deptName, status) {
+  const ev = state.events.find(e => e.id === evId);
+  ev.departments.find(x => x.deptName === deptName).status = status;
+  ev.updates.unshift({ id: uid(), dept: deptName, text: 'Status changed to ' + STATUS_LABELS[status], time: nowLabel() });
+  saveState(); render(); toast(deptName + ': ' + STATUS_LABELS[status]);
+}
+function toggleTask(evId, deptName, taskId) {
+  const t = state.events.find(e => e.id === evId).departments.find(x => x.deptName === deptName).tasks.find(x => x.id === taskId);
+  t.done = !t.done; saveState(); render();
+}
+function addTask(e, evId, deptName) {
+  e.preventDefault();
+  const text = e.target.taskText.value.trim();
+  if (!text) return;
+  state.events.find(x => x.id === evId).departments.find(x => x.deptName === deptName).tasks.push({ id: uid(), text, done: false });
+  saveState(); render();
+}
+function deleteTask(evId, deptName, taskId) {
+  const d = state.events.find(x => x.id === evId).departments.find(x => x.deptName === deptName);
+  d.tasks = d.tasks.filter(x => x.id !== taskId); saveState(); render();
+}
+function assignCrew(evId, deptName, personId) {
+  const d = state.events.find(x => x.id === evId).departments.find(x => x.deptName === deptName);
+  if (!d.assignedIds.includes(personId)) d.assignedIds.push(personId);
+  saveState(); render();
+}
+function unassignCrew(evId, deptName, personId) {
+  const d = state.events.find(x => x.id === evId).departments.find(x => x.deptName === deptName);
+  d.assignedIds = d.assignedIds.filter(id => id !== personId);
+  saveState(); render();
+}
+function addUpdate(e, evId) {
+  e.preventDefault();
+  const text = e.target.note.value.trim();
+  if (!text) return;
+  state.events.find(x => x.id === evId).updates.unshift({ id: uid(), dept: e.target.dept.value, text, time: nowLabel() });
+  saveState(); render();
+}
+
+function toggleChecklist(id) { const c = state.checklist.find(x => x.id === id); c.done = !c.done; saveState(); render(); }
+function addDept() {
+  const name = prompt('New department name:');
+  if (!name) return;
+  state.departments.push({ id: uid(), name: name.trim(), staff: [] });
+  saveState(); render();
+}
+function deleteDept(id) {
+  state.departments = state.departments.filter(d => d.id !== id);
+  saveState(); render();
+}
+function copyNumbers(deptId) {
+  const nums = state.departments.find(x => x.id === deptId).staff.filter(s => s.phone).map(s => s.phone).join(', ');
+  if (!nums) { toast('No numbers saved'); return; }
+  const ta = document.createElement('textarea');
+  ta.value = nums;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  toast('Copied numbers');
+}
+
+function openPersonModal(deptId, staffId) {
+  editingPerson = { deptId, staffId: staffId || null };
+  pendingPhoto = null;
+  const d = state.departments.find(x => x.id === deptId);
+  const s = staffId ? d.staff.find(x => x.id === staffId) : null;
+  document.getElementById('pmTitle').textContent = s ? 'Edit Person' : 'Add to ' + d.name;
+  document.getElementById('fName').value = s ? s.name : '';
+  document.getElementById('fRole').value = s ? s.designation : '';
+  document.getElementById('fPhone').value = s ? s.phone : '';
+  document.getElementById('fEmail').value = s ? s.email : '';
+  document.getElementById('fLoc').value = s ? s.location : '';
+  document.getElementById('fHod').checked = !!(s && s.isHod);
+  const ph = document.getElementById('pmPhoto');
+  ph.style.backgroundImage = (s && s.photo) ? 'url(' + s.photo + ')' : '';
+  ph.textContent = (s && s.photo) ? '' : initials(s ? s.name : '');
+  document.getElementById('pmDeleteBtn').style.display = s ? 'inline-flex' : 'none';
+  document.getElementById('personModal').classList.add('open');
+}
+
+document.getElementById('pmPhotoInput').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
+      const ctx = c.getContext('2d');
+      const sc = Math.max(160 / img.width, 160 / img.height);
+      ctx.drawImage(img, (160 - img.width * sc) / 2, (160 - img.height * sc) / 2, img.width * sc, img.height * sc);
+      pendingPhoto = c.toDataURL('image/jpeg', 0.72);
+      const ph = document.getElementById('pmPhoto');
+      ph.style.backgroundImage = 'url(' + pendingPhoto + ')'; ph.textContent = '';
+    };
+    img.src = ev.target.result;
+  };
+  r.readAsDataURL(file);
+});
+
+document.getElementById('pmSaveBtn').onclick = () => {
+  const name = document.getElementById('fName').value.trim();
+  if (!name) { toast('Enter a name'); return; }
+  const d = state.departments.find(x => x.id === editingPerson.deptId);
+  const data = {
+    name,
+    designation: document.getElementById('fRole').value.trim(),
+    phone: document.getElementById('fPhone').value.trim(),
+    email: document.getElementById('fEmail').value.trim(),
+    location: document.getElementById('fLoc').value.trim(),
+    isHod: document.getElementById('fHod').checked
+  };
+  if (editingPerson.staffId) {
+    const s = d.staff.find(x => x.id === editingPerson.staffId);
+    Object.assign(s, data);
+    if (pendingPhoto) s.photo = pendingPhoto;
+  } else {
+    d.staff.push(Object.assign({ id: uid(), photo: pendingPhoto }, data));
+  }
+  saveState(); closeModal('personModal'); render(); toast('Saved');
+};
+
+document.getElementById('pmDeleteBtn').onclick = () => {
+  const d = state.departments.find(x => x.id === editingPerson.deptId);
+  d.staff = d.staff.filter(x => x.id !== editingPerson.staffId);
+  saveState(); closeModal('personModal'); render();
+};
+
+function adjustOut(id, delta) {
+  const item = state.inventory.find(i => i.id === id);
+  if (!item) return;
+  item.out = Math.max(0, Math.min(item.total, item.out + delta));
+  saveState(); render();
+}
+
+function saveNewInvItem() {
+  const name = document.getElementById('invName').value.trim();
+  if (!name) { toast('Enter an item name'); return; }
+  const total = Math.max(0, parseInt(document.getElementById('invTotal').value, 10) || 0);
+  const out = Math.max(0, Math.min(total, parseInt(document.getElementById('invOut').value, 10) || 0));
+  state.inventory.push({
+    id: uid(),
+    name,
+    category: document.getElementById('invCat').value,
+    total,
+    out,
+    notes: document.getElementById('invNotes').value.trim()
+  });
+  document.getElementById('invName').value = '';
+  document.getElementById('invNotes').value = '';
+  saveState(); closeModal('invModal'); render(); toast('Added to inventory');
+}
+
+function exportCSV() {
+  const rows = [['Department', 'Name', 'Role', 'Phone', 'Email', 'Location', 'HOD']];
+  state.departments.forEach(d => d.staff.forEach(s =>
+    rows.push([d.name, s.name, s.designation, s.phone, s.email, s.location, s.isHod ? 'Y' : 'N'])
+  ));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(c => '"' + (c || '').toString().replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = 'poparound_crew.csv';
+  a.click();
+  toast('CSV downloaded');
+}
+
+function importCSV(input) {
+  const file = input.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) { toast('Empty CSV'); return; }
+    const header = lines[0].split(',').map(h => h.replace(/"/g, '').trim().toLowerCase());
+    const idx = k => header.indexOf(k);
+    lines.slice(1).forEach(line => {
+      const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      const deptName = cols[idx('department')] || 'Unassigned';
+      let d = state.departments.find(x => x.name.toLowerCase() === deptName.toLowerCase());
+      if (!d) { d = { id: uid(), name: deptName, staff: [] }; state.departments.push(d); }
+      d.staff.push({
+        id: uid(),
+        name: cols[idx('name')] || '',
+        designation: cols[idx('role')] || '',
+        phone: cols[idx('phone')] || '',
+        email: cols[idx('email')] || '',
+        location: cols[idx('location')] || '',
+        isHod: /^y/i.test(cols[idx('hod')] || ''),
+        photo: null
+      });
+    });
+    saveState(); render(); toast('CSV imported'); input.value = '';
+  };
+  r.readAsText(file);
+}
+
+render();
+</script>
+</body>
+</html>

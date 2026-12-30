@@ -1,0 +1,6 @@
+{
+  "name": "Lume Ledger",
+  "description": "Mobile-first lighting design studio tracker for events, crew, inventory checklists, and linked production documents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

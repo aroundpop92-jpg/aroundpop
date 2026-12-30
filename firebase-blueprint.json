@@ -1,0 +1,450 @@
+{
+  "entities": {
+    "UserPointer": {
+      "title": "UserPointer",
+      "description": "Private pointer linking an authenticated user to their active studio workspace.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "displayName", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Lookup record allowing invited crew phones to join a specific studio workspace as a member.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "workspaceName", "active", "createdBy", "createdAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Root container for a lighting design studio workspace.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "starterSeeded": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "ownerId", "inviteCode", "starterSeeded", "createdAt", "updatedAt"]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Non-PII membership record used as the security Master Gate for workspace subcollections.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"]
+        },
+        "joinedInviteCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "joinedInviteCode", "joinedAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "Lighting production event such as Ahmedabad or Jodhpur.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "venue": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "dateLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Planning", "Prepping", "Live", "Wrapped"]
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "leadCrewIds": {
+          "type": "array",
+          "description": "Bounded list (max 10) of lead crew document IDs."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "city", "venue", "dateLabel", "status", "notes", "leadCrewIds", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CrewMember": {
+      "title": "CrewMember",
+      "description": "Non-PII operational crew roster entry.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "enum": ["Design", "Console", "Rigging", "Power", "Tech", "Production"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "On Call", "Booked"]
+        },
+        "assignedEventIds": {
+          "type": "array",
+          "description": "Bounded list (max 20) of assigned event IDs."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "role", "department", "status", "assignedEventIds", "notes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CrewPrivateContact": {
+      "title": "CrewPrivateContact",
+      "description": "Admin-only private PII contact information for a crew member.",
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "email": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "emergencyNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phone", "email", "emergencyNote", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Master studio lighting gear catalog record.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Lighting", "Rigging", "Power & Cable", "Console", "Atmosphere"]
+        },
+        "totalQty": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "storageLocation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "category", "totalQty", "unit", "storageLocation", "notes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "EventInventoryLink": {
+      "title": "EventInventoryLink",
+      "description": "Event-linked gear allocation with pack and return checklist state.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inventoryItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "assignedQty": {
+          "type": "number"
+        },
+        "packedQty": {
+          "type": "number"
+        },
+        "returnedQty": {
+          "type": "number"
+        },
+        "isPacked": {
+          "type": "boolean"
+        },
+        "isReturned": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "inventoryItemId", "assignedQty", "packedQty", "returnedQty", "isPacked", "isReturned", "notes", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DocLink": {
+      "title": "DocLink",
+      "description": "Saved external document link (Drive, PDF, Notion) tagged to an event or general studio.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000,
+          "pattern": "^https?://.+"
+        },
+        "docType": {
+          "type": "string",
+          "enum": ["Plot", "Rider", "Call Sheet", "Patch List", "Invoice", "Other"]
+        },
+        "eventId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["title", "url", "docType", "eventId", "notes", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserPointer" },
+      "description": "Stores each signed-in user's active workspace ID."
+    },
+    "/invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Exact-match invite code lookup documents for joining a studio workspace."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Top-level studio workspace configuration."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Studio workspace membership list and role gate."
+    },
+    "/workspaces/{workspaceId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/Event" },
+      "description": "Events managed by the lighting studio."
+    },
+    "/workspaces/{workspaceId}/crew/{crewId}": {
+      "schema": { "$ref": "#/entities/CrewMember" },
+      "description": "Operational crew roster without private PII."
+    },
+    "/workspaces/{workspaceId}/crew/{crewId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/CrewPrivateContact" },
+      "description": "Admin-only private crew contact information."
+    },
+    "/workspaces/{workspaceId}/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Master studio lighting inventory catalog."
+    },
+    "/workspaces/{workspaceId}/eventInventory/{linkId}": {
+      "schema": { "$ref": "#/entities/EventInventoryLink" },
+      "description": "Junction records linking master inventory items to specific events with pack/return counts."
+    },
+    "/workspaces/{workspaceId}/docs/{docId}": {
+      "schema": { "$ref": "#/entities/DocLink" },
+      "description": "Important external document links tagged by event and category."
+    }
+  }
+}
